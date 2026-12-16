@@ -1,0 +1,11 @@
+# First matching rule wins. Each term is a case-insensitive literal substring.
+- category: Timeout
+  terms: [timeout, timed out, deadline exceeded]
+- category: Network/Connection
+  terms: [connection, network, econnreset, dns, socket, http error]
+- category: Element Not Found
+  terms: [nosuchelement, element not found, unable to locate element, locator]
+- category: Environment/Setup
+  terms: [fixture, setup, permission denied, importerror, modulenotfound, configuration]
+- category: Assertion
+  terms: [assert, expected, mismatch]

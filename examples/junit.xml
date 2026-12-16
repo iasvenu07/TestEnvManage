@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="integration" tests="2" failures="1">
+    <testcase name="login" classname="Session" time="0.1"/>
+    <testcase name="search" classname="Catalog" time="5.0">
+      <failure message="Timed out waiting for response" type="TimeoutError">test_catalog.py:10 in search</failure>
+    </testcase>
+  </testsuite>
+</testsuites>

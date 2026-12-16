@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Build #{{ run.build_id }}{% endblock %}
+{% block content %}
+<a class="back" href="{{ link('/runs') }}">← Test runs</a>
+<div class="toolbar"><h1>{{ run.project }} / #{{ run.build_id }}</h1><a class="button" href="{{ run.build_url }}" rel="noopener noreferrer" target="_blank">Open CI build {{ icon('external',16) }}</a></div>
+<section class="card facts">
+<dl>
+{% for name,value in [('Pass rate',run.pass_rate|percent),('Total',run.total),('Passed',run.passed),('Failed',run.failed),('Errors',run.errors),('Skipped',run.skipped),('Duration',run.duration|duration),('Branch',run.branch),('Environment',run.environment),('Commit',run.commit_sha),('Started',run.started_at),('Ended',run.ended_at)] %}
+<div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+{% for name,value in run.labels.items() %}<div><dt>{{ name }}</dt><dd>{{ value }}</dd></div>{% endfor %}
+</dl></section>
+<section class="card">
+<div class="heading"><h2>Failed tests ({{ run.failures|number }})</h2></div>
+{% for test in rows %}
+<details class="failure"><summary>
+<div><small>{{ test.suite }} / {{ test.classname }}</small><h3>{{ test.name }}</h3><p>{{ test.message or test.exception_type or 'No message' }}</p></div>
+<span class="badge failed">{{ test.category }}</span>{{ icon('down',16) }}</summary>
+<pre>{{ test.status }} · {{ test.duration }}s · {{ test.exception_type }}
+{{ test.stack_trace or 'No stack trace' }}</pre></details>
+{% else %}<div class="empty">No failures on this page</div>{% endfor %}
+{% include "_pages.html" %}</section>
+{% endblock %}

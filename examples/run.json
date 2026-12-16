@@ -1,0 +1,17 @@
+{
+  "project": "store",
+  "build_id": "ci-823",
+  "branch": "main",
+  "commit_sha": "a11ce42",
+  "environment": "qa",
+  "build_url": "https://ci.example.org/store/823",
+  "started_at": "2026-03-01T11:59:00Z",
+  "ended_at": "2026-03-01T12:00:00Z",
+  "labels": {"team": "checkout", "browser": "chromium"},
+  "tests": [
+    {"name": "login", "suite": "smoke", "classname": "Session", "status": "passed", "duration": 0.23},
+    {"name": "submit_order", "suite": "smoke", "classname": "Orders", "status": "failed", "duration": 4.3, "exception_type": "AssertionError", "message": "Expected 201, received 409", "stack_trace": "test_orders.py:34 in submit_order"},
+    {"name": "search", "status": "error", "message": "Connection reset", "duration": 0.1},
+    {"name": "refund", "status": "skipped", "duration": 0}
+  ]
+}

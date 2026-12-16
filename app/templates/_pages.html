@@ -1,0 +1,3 @@
+{% if page>1 or has_next %}
+<div class="pages">{% if page>1 %}<a href="{{ link(page=page-1) }}">Previous</a>{% endif %} Page {{ page }} {% if has_next %}<a href="{{ link(page=page+1) }}">Next {{ icon('arrow',14) }}</a>{% endif %}</div>
+{% endif %}

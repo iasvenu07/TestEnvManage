@@ -1,0 +1,62 @@
+{% from "icons.html" import icon %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}Sign in{% endblock %} · TestPulse</title>
+<link rel="icon" href="/static/mark.svg">
+<link rel="preload" href="/static/vendor/inter.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+{% if view=='overview' %}<script defer src="/static/vendor/chart.js"></script>{% endif %}
+<script defer src="/static/app.js"></script>
+</head>
+<body{% if not view %} class="login"{% endif %}>
+{% macro brand() %}<a class="brand" href="/"><img src="/static/mark.svg" width="34" height="34" alt="">TestPulse</a>{% endmacro %}
+{% if view %}
+<header><div class="wrap bar">
+{{ brand() }}
+<nav aria-label="Main">
+{% for route,label,symbol,target in [('overview','Overview','grid','/'),('runs','Test runs','runs','/runs'),('signals','Test health','pulse','/signals')] %}
+<a href="{{ link(target) }}" {% if view==route or view=='detail' and route=='runs' %}aria-current="page"{% endif %}>{{ icon(symbol) }}{{ label }}</a>
+{% endfor %}
+</nav>
+<details class="profile pop"><summary><span class="avatar">QE</span><span>QE Team</span>{{ icon('down',15) }}</summary>
+<div class="menu"><form method="post" action="/logout"><button type="submit">{{ icon('logout') }} Sign out</button></form></div></details>
+</div></header>
+{% endif %}
+<main class="wrap">
+{% if view and view!='detail' %}
+<div class="toolbar">
+<h1>{{ self.title() }}</h1>
+<form class="filters" id="filters">
+{% for key,label,symbol in [('project','All projects','project'),('branch','All branches','branch'),('environment','All environments','env')] %}
+<label class="select">{{ icon(symbol,16) }}
+<select name="{{ key }}" aria-label="{{ key|capitalize }}">
+<option value="">{{ label }}</option>
+{% for value in options[key] %}<option {{ 'selected' if filters[key]==value }}>{{ value }}</option>{% endfor %}
+</select>{{ icon('down',14) }}</label>
+{% endfor %}
+<details class="pop dates">
+<summary class="button">{{ icon('date',16) }}
+{% if filters.start or filters.end %}{{ filters.start or 'Start' }} – {{ filters.end or 'Today' }}{% else %}All time{% endif %}{{ icon('down',14) }}</summary>
+<div class="menu">
+<div class="shortcuts">
+<button type="button" data-days="7">Last 7 days</button>
+<button type="button" data-days="30">Last 30 days</button>
+<button type="button" data-days="0">All time</button>
+</div>
+<label>From<input type="date" name="start" value="{{ filters.start or '' }}"></label>
+<label>Through<input type="date" name="end" value="{{ filters.end or '' }}"></label>
+<button class="primary" type="submit">Apply dates</button>
+</div>
+</details>
+{% for field in ['bucket','kind','window'] %}{% if field in request.query_params %}<input type="hidden" name="{{ field }}" value="{{ filters[field] }}">{% endif %}{% endfor %}
+{% if filters.start or filters.end or filters.project or filters.branch or filters.environment %}<a class="clear" href="{{ request.url.path }}">Reset</a>{% endif %}
+<noscript><button>Apply</button></noscript>
+</form>
+</div>
+{% endif %}
+{% block content %}{% endblock %}
+{% if view %}<footer>TestPulse <span>·</span> All times in UTC</footer>{% endif %}
+</main></body></html>

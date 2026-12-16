@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Test health{% endblock %}
+{% block content %}
+{% set labels={'regression':'Regressions','new':'New failures','fixed':'Fixed tests','flaky':'Flaky tests'} %}
+{% set descriptions={'regression':'Passed in the previous run and failed in the latest.','new':'Failed in the latest run after being skipped or absent in the previous run.','fixed':'Failed in the previous run and passed in the latest.','flaky':'Both passed and failed within the last ' ~ filters.window ~ ' runs.'} %}
+<section class="card">
+<div class="health-tabs">{% for kind,label in labels.items() %}<a class="{{ 'current' if kind==filters.kind }}" href="{{ link(kind=kind) }}">{{ label }}</a>{% endfor %}</div>
+<div class="heading"><p>{{ descriptions[filters.kind] }} Compared within each project, branch and environment.</p>
+{% if filters.kind=='flaky' %}<label class="select"><select id="window" aria-label="Runs to compare">{% for n in [5,10,20,50] %}<option value="{{ link(window=n) }}" {{ 'selected' if filters.window==n }}>Last {{ n }} runs</option>{% endfor %}</select>{{ icon('down',14) }}</label>{% endif %}
+</div>
+{% if rows %}
+<div class="scroll"><table><thead><tr><th>Test</th><th>Project</th><th>Branch</th><th>Environment</th><th>Previous</th><th>Latest</th>{% if filters.kind=='flaky' %}<th>Pass / Fail</th>{% endif %}</tr></thead>
+<tbody>{% for row in rows %}<tr><td><small>{{ row.suite }} / {{ row.classname }}</small><br>
+{% if row.latest_id %}<a href="{{ link('/runs/' ~ row.latest_id) }}">{{ row.name }}</a>{% else %}{{ row.name }}{% endif %}</td>
+<td>{{ row.project }}</td><td>{{ row.branch }}</td><td>{{ row.environment }}</td>
+{% for status in [row.previous,row.latest] %}<td><span class="badge {{ status }}">{{ (status or 'Absent')|capitalize }}</span></td>{% endfor %}
+{% if filters.kind=='flaky' %}<td>{{ row.passes }} / {{ row.failures }}</td>{% endif %}</tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty">{{ icon('pulse',28) }}No {{ labels[filters.kind]|lower }} in these runs</div>{% endif %}
+{% include "_pages.html" %}
+</section>
+{% endblock %}
